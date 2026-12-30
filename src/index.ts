@@ -73,7 +73,7 @@ interface VorbisExports {
      * @readonly
      * @param data - The encoded audio data to be decoded, pointer to the memory.
      * @param length - The length of the encoded data in bytes.
-     * @returns The pointer to the decoded audio data, or 0 if decoding failed.
+     * @returns The pointer to the decoded audio data, or 0 if the stream has more than two channels, no audio could be decoded or memory allocation failed.
      */
     readonly vorbis_decode: (data: number, length: number) => number;
 
@@ -157,9 +157,13 @@ export class StbVorbis {
      *
      * Only mono and stereo streams are supported.
      *
+     * The audio that was decoded is returned even when the stream is damaged or ends early.
+     * Audio past the granule position of the last complete page is cut.
+     *
      * @param data The complete Ogg Vorbis stream.
      * @returns The decoded planar PCM audio.
-     * @throws {Error} if the stream cannot be decoded.
+     * @throws {Error} if the decoder is not ready or crashes, the stream has more than two channels,
+     * no audio could be decoded or memory allocation fails.
      */
     public static decode(
         data: ArrayBufferLike | Uint8Array<ArrayBufferLike>

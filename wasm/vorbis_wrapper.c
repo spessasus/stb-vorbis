@@ -86,8 +86,6 @@ VorbisResult* vorbis_decode(const uint8_t* data, const int32_t data_length) {
     const unsigned int expected_samples =
         stb_vorbis_stream_length_in_samples(vorbis);
 
-    (void) stb_vorbis_get_error(vorbis);
-
     size_t capacity_frames = VORBIS_INITIAL_FRAMES;
 
     if (expected_samples > 0) {
@@ -163,36 +161,36 @@ VorbisResult* vorbis_decode(const uint8_t* data, const int32_t data_length) {
         }
     }
 
-    const int decode_error = stb_vorbis_get_error(vorbis);
     stb_vorbis_close(vorbis);
 
     /*
-     * Some writers leave bytes after the last page, like SF2Pack banks
-     * that count the RIFF pad byte in the smpl chunk size.
-     * stb_vorbis reports those as an error after the stream has ended,
-     * so keep the result when every expected sample was decoded.0
+     * The stream can stop early with a decode error, like a damaged
+     * stream or bytes left after the last page (SF2Pack banks count the
+     * RIFF pad byte in the smpl chunk size). It can also decode to fewer
+     * points than the last granule position says, when the first page
+     * starts late or the positions have gaps. In all these cases we keep
+     * the audio that was decoded, and only fail when there is none.
+     * In a stream that is cut off, stb_vorbis reads zeros for the missing
+     * bytes of the packet it stops in and decodes it too. The cut to the
+     * last page position below drops it again, unless that position is
+     * further ahead or there is none.
      * Testcase: Timbres Of Heaven GM_GS_XG_SFX V 3.4 Final_Vorbis.sf2
+     * Testcase: WilhelmSFX.sf3
      */
-    const int is_complete =
-        expected_samples != 0 && sample_count >= (size_t) expected_samples;
-
-    if (decode_error != VORBIS__no_error && !is_complete) {
-        free(result);
-        return NULL;
-    }
-
     if (sample_count == 0) {
-        free(result);
-        return NULL;
-    }
-
-    if (expected_samples != 0 && sample_count < (size_t) expected_samples) {
         free(result);
         return NULL;
     }
 
     size_t output_samples = sample_count;
 
+    /*
+     * The audio is cut to the granule position of the last complete page.
+     * stb_vorbis skips a last page that is cut off, since its CRC fails.
+     * With a gap in the positions, the last one cuts nothing, and the
+     * padding of the last block stays. The stream doesn't say where the
+     * real audio ends then.
+     */
     if (expected_samples != 0 && (size_t) expected_samples < output_samples) {
         output_samples = (size_t) expected_samples;
     }

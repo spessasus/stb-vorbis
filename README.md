@@ -63,7 +63,11 @@ Synchronously decodes a complete Vorbis stream in an Ogg Container.
 
 - `data` - `ArrayBufferLike` or `Uint8Array` - the complete binary Ogg Vorbis data.
 
-Throws if the decoder has not been initialized, the stream cannot be decoded, or WASM memory allocation fails.
+Throws if the decoder has not been initialized, the stream has more than two channels or decodes to no audio at all, WASM memory allocation fails, or the decoder crashes.
+
+The audio that was decoded is returned even when the stream is damaged or ends early,
+or when it has fewer sample points than the position of its last page says.
+Audio past the position of the last complete page is cut, so a last page that is cut off usually adds nothing.
 
 The returned object is described below.
 
