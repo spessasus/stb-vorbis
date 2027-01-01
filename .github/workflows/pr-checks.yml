@@ -34,8 +34,8 @@ jobs:
               run: |
                   SIZE=$(stat -c %s out/vorbis.wasm)
                   echo "vorbis.wasm is $SIZE bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-                  if [ "$SIZE" -gt 150000 ]; then
-                      echo "vorbis.wasm grew past 150000 bytes"
+                  if [ "$SIZE" -gt 60000 ]; then
+                      echo "vorbis.wasm grew past 60000 bytes"
                       exit 1
                   fi
 

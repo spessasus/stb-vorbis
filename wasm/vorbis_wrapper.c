@@ -8,6 +8,38 @@
 
 #include "stb_vorbis.c"
 
+#ifdef __EMSCRIPTEN__
+/*
+ * These two replace functions of the C library to make the binary smaller.
+ *
+ * stb_vorbis checks its state with assert. The one in libc prints a message
+ * that nobody sees, and the printing code takes up a part of the binary.
+ * This one only traps, which the JavaScript side reports as a crash.
+ */
+_Noreturn void __assert_fail(
+    const char* expression, const char* file, int line, const char* function
+) {
+    (void) expression;
+    (void) file;
+    (void) line;
+    (void) function;
+    __builtin_trap();
+}
+
+/*
+ * sin and cos call this for angles above about 1.6 million. stb_vorbis only
+ * uses them for its tables, with angles up to pi, so it is never reached.
+ */
+int __rem_pio2_large(double* x, double* y, int e0, int nx, int prec) {
+    (void) x;
+    (void) y;
+    (void) e0;
+    (void) nx;
+    (void) prec;
+    __builtin_trap();
+}
+#endif
+
 /*
  * Result layout:
  *

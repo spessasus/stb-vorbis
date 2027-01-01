@@ -59,7 +59,9 @@ child_process.execFileSync(
     [
         path.resolve(root, "wasm/vorbis_wrapper.c"),
 
-        "-O3",
+        // We keep the default malloc. The smaller emmalloc grows the memory more
+        // Than needed, and large streams then fail at the 2 GB limit sooner
+        "-Oz",
         "-flto",
         "--no-entry",
         "-sSTANDALONE_WASM=1",

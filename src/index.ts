@@ -83,8 +83,8 @@ interface VorbisExports {
 }
 
 /*
- * STANDALONE_WASM still imports a few tiny runtime hooks. We do not use
- * Emscripten's filesystem or runtime, so these imports can be no-ops, but they are still required
+ * STANDALONE_WASM still imports a tiny runtime hook. We do not use
+ * Emscripten's runtime, so it can be a no-op, but it is still required
  */
 // noinspection JSUnusedGlobalSymbols
 const imports = {
@@ -94,11 +94,6 @@ const imports = {
             Empty
             */
         }
-    },
-    wasi_snapshot_preview1: {
-        fd_close: () => 0,
-        fd_write: () => 0,
-        fd_seek: () => 0
     }
 };
 
